@@ -277,7 +277,7 @@ const PROGRAMS = [
   {
     id: "coherent",
     name: "Coherent",
-    description: "Even 5-and-5 breathing to reach a coherent, steady rhythm.",
+    description: "Even 5-and-5 breathing to reach cardiac coherence — a steady, resonant rhythm.",
     hint: "Breathe an even five in, five out — about six breaths a minute. Breathe low into the belly and let the rhythm become effortless; this is the rate that steadies heart and mind.",
     unit: 1,
     pre: 7,
