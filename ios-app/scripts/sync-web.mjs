@@ -54,6 +54,23 @@ async function main() {
     console.log(`  + ${asset}`);
   }
 
+  // Strip the Google Analytics tag from every COPIED HTML page. The web app
+  // uses GA, but the native app's privacy policy promises it makes no tracking
+  // requests — so the bundle must contain no GA. (The originals are untouched.)
+  const GA_BLOCK =
+    /\n?[ \t]*<!-- Google tag \(gtag\.js\) -->[\s\S]*?gtag\('config', 'G-VX1N7XT70K'\);\s*<\/script>/g;
+  for (const asset of ASSETS) {
+    if (!asset.endsWith(".html")) continue;
+    const p = join(wwwDir, asset);
+    if (!(await exists(p))) continue;
+    const before = await readFile(p, "utf8");
+    const after = before.replace(GA_BLOCK, "");
+    if (after !== before) {
+      await writeFile(p, after, "utf8");
+      console.log(`  ~ stripped Google Analytics from www/${asset}`);
+    }
+  }
+
   // Inject the native shim loader into the COPIED index.html only.
   const indexPath = join(wwwDir, "index.html");
   let html = await readFile(indexPath, "utf8");

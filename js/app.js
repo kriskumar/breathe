@@ -68,6 +68,19 @@
   const PREFS_KEY = "breathe.prefs";
   const ttsSupported = "speechSynthesis" in window;
 
+  // Anonymous product analytics via GA4. Web only: a no-op inside the native
+  // app (where GA is stripped from the bundle, per the privacy policy) and
+  // whenever gtag isn't present. Never sends any personal data.
+  const isNativeApp = !!(window.Capacitor &&
+    typeof window.Capacitor.isNativePlatform === "function" &&
+    window.Capacitor.isNativePlatform());
+  function track(name, params) {
+    if (isNativeApp) return;
+    try {
+      if (typeof window.gtag === "function") window.gtag("event", name, params || {});
+    } catch (e) { /* analytics must never break the app */ }
+  }
+
   // ---- State -------------------------------------------------------------
   let level = "beginner";
   let isRunning = false;
@@ -679,6 +692,7 @@
     startKeepAlive();
     setupMediaSession();
     startAmbient();
+    track("breathe_start", { program: el.program.value, level: level });
 
     // A user gesture (the Start click) is required to unlock audio on mobile;
     // it's also when iOS first exposes the voice list, so refresh it here.
@@ -808,6 +822,7 @@
     audio.loop = !el.medLoopRow.hidden && !!el.medLoop.checked;
     medState.audio = audio;
     acquireWakeLock();
+    track("meditation_play", { name: rec.name, type: "audio" });
     showNowPlaying(rec.name, "");
     setPlayingState(true);
     // Scope callbacks to this audio instance so a late `ended`/rejected play()
@@ -829,6 +844,7 @@
     medState.item = med;
     medState.idx = 0;
     acquireWakeLock();
+    track("meditation_play", { name: med.name, type: "guided" });
     // A Start-style user gesture got us here; refresh the iOS voice list.
     window.speechSynthesis.cancel();
     refreshVoices();
@@ -1158,12 +1174,17 @@
     el.controlBtn.textContent = "Start";
     setControlsDisabled(false);
     releaseWakeLock();
+    const totalSec = schedule.reduce((s, st) => s + st.seconds, 0);
     recordSession({
       t: Date.now(),
       program: el.program.value,
       level: level,
       cycles: totalCycles,
-      sec: schedule.reduce((s, st) => s + st.seconds, 0),
+      sec: totalSec,
+    });
+    track("breathe_complete", {
+      program: el.program.value, level: level,
+      cycles: totalCycles, seconds: Math.round(totalSec),
     });
     const msg = closingMessage();
     showCompletion(msg);
@@ -1188,6 +1209,12 @@
   }
 
   function stopSession() {
+    if (isRunning) {
+      track("breathe_stop", {
+        program: el.program.value, level: level,
+        cycle: currentCycle, of: totalCycles,
+      });
+    }
     stopTimers();
     stopAmbient();
     cancelBackgroundCues();
