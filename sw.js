@@ -1,6 +1,6 @@
 /* Service worker — network-first so updates land on reload, with an offline
  * cache fallback. */
-const CACHE = "breathe-v47";
+const CACHE = "breathe-v48";
 const ASSETS = [
   "./",
   "./index.html",

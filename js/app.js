@@ -115,6 +115,7 @@
   // Schedule the bell at an absolute AudioContext time. `collector`, when
   // given, receives the oscillators so a background schedule can be cancelled.
   function scheduleDingAt(when, collector) {
+    if (streamActive) return;  // baked into the session stream instead
     if (!el.dingToggle.checked) return;
     const ctx = ensureAudio();
     const now = when;
@@ -159,6 +160,7 @@
   // when given, receives the oscillator so a background schedule can be
   // cancelled on return.
   function scheduleToneAt(key, when, collector) {
+    if (streamActive) return;  // baked into the session stream instead
     if (!el.toneToggle || !el.toneToggle.checked) return;
     if (key === "prep") return;
     const ctx = ensureAudio();
@@ -403,6 +405,7 @@
   // inside the Start gesture, so later cues play without a fresh gesture.
   let voiceAudio = null;
   function speak(text, rateOverride) {
+    if (streamActive) return;  // the baked session stream already carries this cue
     if (!el.voiceToggle.checked || !text) return;
     const clip = window.VOICE_CLIPS && window.VOICE_CLIPS[String(text)];
     if (clip) {
@@ -684,12 +687,15 @@
     currentCycle = 0;
     stepIndex = 0;
     isRunning = true;
+    streamActive = false;
+    streamWasUsed = false;
 
     el.completion.classList.remove("show");
     el.controlBtn.textContent = "Stop";
     setControlsDisabled(true);
     acquireWakeLock();
-    startKeepAlive();
+    teardownStream();   // clear any leftover stream from a previous session
+    startKeepAlive();   // unlocks the <audio> element inside this gesture
     setupMediaSession();
     startAmbient();
     track("breathe_start", { program: el.program.value, level: level });
@@ -701,7 +707,12 @@
       refreshVoices();
     }
 
-    beginBreathing();
+    // Prefer a single baked audio stream (plays through a locked screen). It
+    // starts the timer itself when the audio begins; fall back to the live cue
+    // path if it can't be built.
+    buildAndPlayStream().then((streamed) => {
+      if (!streamed && isRunning && !tickTimer) beginBreathing();
+    });
   }
 
   function beginBreathing() {
@@ -937,16 +948,15 @@
   }
 
   // ---- Background / locked-screen playback -------------------------------
-  // The wake lock only prevents *auto*-lock; a manual power-button lock still
-  // suspends the AudioContext (silencing tones + ambient), pauses speech and
-  // freezes the JS timer. To keep the breath going in a pocket we:
-  //   1. hold a silent, looping <audio> element so iOS keeps the audio session
-  //      (and thus the AudioContext) alive while locked;
-  //   2. pre-schedule the pacing tones + cycle bells on the audio clock when
-  //      the page is hidden, so they still sound though the timer is frozen;
-  //   3. advertise the session via the Media Session API for the lock screen.
-  // (Voice cues use speechSynthesis, which iOS always pauses when locked, so
-  // only tones/ambient carry through — enable tones for a pocketed session.)
+  // Reliable locked-screen playback is handled by the single baked stream
+  // (see "Single-stream session audio" below). The pieces here are the
+  // supporting cast and the fallback for when a stream can't be built:
+  //   1. a silent, looping <audio> element, played inside the Start gesture —
+  //      it unlocks the element iOS will later reuse for the stream, and holds
+  //      the audio session open;
+  //   2. a Web-Audio background scheduler used ONLY in the fallback path, to
+  //      pre-schedule tones/bells on the audio clock while the page is hidden;
+  //   3. the Media Session API, to advertise the session on the lock screen.
   let keepAlive = null;
   let keepAliveUri = null;
   let bgNodes = [];
@@ -974,14 +984,17 @@
   function startKeepAlive() {
     try {
       if (!keepAlive) {
-        keepAlive = new Audio(silentWavUri());
-        keepAlive.loop = true;
+        keepAlive = new Audio();
         keepAlive.setAttribute("aria-hidden", "true");
         keepAlive.style.display = "none";
         // In the DOM iOS is more reliable about keeping the audio session (and
         // the Now Playing controls) attached to this element.
         document.body.appendChild(keepAlive);
       }
+      // Always (re)arm with the silent loop — never a leftover session blob —
+      // so this gesture-time play() just unlocks and holds the audio session.
+      keepAlive.loop = true;
+      keepAlive.src = silentWavUri();
       keepAlive.currentTime = 0;
       const p = keepAlive.play();
       if (p && p.catch) p.catch(() => { /* blocked outside a gesture — ignore */ });
@@ -990,6 +1003,177 @@
 
   function stopKeepAlive() {
     if (keepAlive) { try { keepAlive.pause(); } catch (e) { /* ignore */ } }
+  }
+
+  // ---- Single-stream session audio (reliable locked-screen playback) ------
+  // The background-scheduler above depends on iOS keeping the Web Audio context
+  // alive while locked, which it does not do reliably. The robust approach: at
+  // Start, render the WHOLE session — voice clips, pacing tones, countdown and
+  // cycle bells, placed at their exact offsets — into ONE audio file and play
+  // it through the already-unlocked <audio> element. A single media element
+  // playing one file keeps going when the screen is locked. The on-screen timer
+  // just mirrors it. (Ambient is not baked in yet, so it may still pause when
+  // locked.) If rendering isn't possible, we fall back to the live cue path.
+  let streamActive = false;     // the baked stream is the current audio source
+  let streamWasUsed = false;    // a stream was built for this session
+  let sessionStreamUrl = null;
+
+  function renderToneInto(octx, key, when) {
+    const osc = octx.createOscillator();
+    const gain = octx.createGain();
+    osc.type = "sine";
+    let f0 = 440, f1 = 440;
+    if (key === "inhale" || key === "inhale2") { f0 = 392; f1 = 587; }
+    else if (key === "exhale") { f0 = 523; f1 = 330; }
+    osc.frequency.setValueAtTime(f0, when);
+    osc.frequency.linearRampToValueAtTime(f1, when + 0.35);
+    gain.gain.setValueAtTime(0.0001, when);
+    gain.gain.linearRampToValueAtTime(0.22, when + 0.03);
+    gain.gain.exponentialRampToValueAtTime(0.0001, when + 0.45);
+    osc.connect(gain); gain.connect(octx.destination);
+    osc.start(when); osc.stop(when + 0.5);
+  }
+
+  function renderDingInto(octx, when) {
+    const master = octx.createGain();
+    master.gain.value = 0.5; master.connect(octx.destination);
+    [[1.0, 1.0, 3.6], [2.01, 0.55, 2.8], [2.76, 0.35, 2.0], [5.40, 0.18, 1.4]].forEach(
+      ([ratio, g, decay]) => {
+        const osc = octx.createOscillator();
+        const gg = octx.createGain();
+        osc.type = "sine"; osc.frequency.value = 432 * ratio;
+        gg.gain.setValueAtTime(0.0001, when);
+        gg.gain.linearRampToValueAtTime(g, when + 0.012);
+        gg.gain.exponentialRampToValueAtTime(0.0001, when + decay);
+        osc.connect(gg); gg.connect(master);
+        osc.start(when); osc.stop(when + decay + 0.1);
+      }
+    );
+  }
+
+  function wavBlobFromBuffer(buf) {
+    const ch = buf.getChannelData(0);
+    const len = ch.length, rate = buf.sampleRate;
+    const ab = new ArrayBuffer(44 + len * 2);
+    const view = new DataView(ab);
+    const put = (o, s) => { for (let i = 0; i < s.length; i++) view.setUint8(o + i, s.charCodeAt(i)); };
+    put(0, "RIFF"); view.setUint32(4, 36 + len * 2, true); put(8, "WAVE");
+    put(12, "fmt "); view.setUint32(16, 16, true); view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true); view.setUint32(24, rate, true);
+    view.setUint32(28, rate * 2, true); view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true); put(36, "data"); view.setUint32(40, len * 2, true);
+    let off = 44;
+    for (let i = 0; i < len; i++) {
+      let s = Math.max(-1, Math.min(1, ch[i]));
+      view.setInt16(off, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+      off += 2;
+    }
+    return new Blob([ab], { type: "audio/wav" });
+  }
+
+  // Build the whole session as one audio file and play it. Returns true if the
+  // stream is now driving the session (caller must NOT also start the timer —
+  // beginBreathing is called here when the audio starts), false to fall back.
+  async function buildAndPlayStream() {
+    const clips = window.VOICE_CLIPS || {};
+    const voiceOn = el.voiceToggle.checked && Object.keys(clips).length > 0;
+    const tonesOn = !!(el.toneToggle && el.toneToggle.checked);
+    const dingOn = !!(el.dingToggle && el.dingToggle.checked);
+    const countOn = !!(el.voiceCountdown && el.voiceCountdown.checked);
+    if (!voiceOn && !tonesOn && !dingOn) return false;  // nothing audible to bake
+    if (typeof OfflineAudioContext === "undefined") return false;
+
+    try {
+      const RATE = 22050;
+      const vol = voiceOn ? parseFloat(el.voiceVolume.value) : 1;
+      const events = [];
+      let O = 0;
+      for (let i = 0; i < schedule.length; i++) {
+        const step = schedule[i], D = step.seconds;
+        if (tonesOn && step.key !== "prep") events.push({ t: O, type: "tone", key: step.key });
+        if (voiceOn && step.say && clips[step.say]) events.push({ t: O, type: "clip", url: clips[step.say] });
+        if (countOn && step.key !== "prep") {
+          for (let n = Math.ceil(D) - 1; n >= 1; n--) {
+            if (clips[String(n)]) events.push({ t: O + (D - n), type: "clip", url: clips[String(n)] });
+          }
+        }
+        if (dingOn && step.endsCycle) events.push({ t: O + D, type: "ding" });
+        O += D;
+      }
+      if (voiceOn) {
+        const closing = clips[closingMessage()];
+        if (closing) events.push({ t: O, type: "clip", url: closing });
+      }
+      if (O > 600) return false;  // very long session: skip baking, use live path
+
+      // Decode each distinct clip once.
+      const actx = ensureAudio();
+      const urls = [...new Set(events.filter((e) => e.type === "clip").map((e) => e.url))];
+      const buffers = {};
+      await Promise.all(urls.map(async (u) => {
+        const ab = await (await fetch(u)).arrayBuffer();
+        buffers[u] = await actx.decodeAudioData(ab);
+      }));
+
+      let total = O + 0.4;
+      for (const e of events) {
+        if (e.type === "clip" && buffers[e.url]) total = Math.max(total, e.t + buffers[e.url].duration);
+        else total = Math.max(total, e.t + 0.6);
+      }
+      const octx = new OfflineAudioContext(1, Math.ceil(total * RATE), RATE);
+      for (const e of events) {
+        if (e.type === "clip") {
+          if (!buffers[e.url]) continue;
+          const src = octx.createBufferSource();
+          src.buffer = buffers[e.url];
+          const g = octx.createGain(); g.gain.value = vol;
+          src.connect(g); g.connect(octx.destination);
+          src.start(e.t);
+        } else if (e.type === "tone") { renderToneInto(octx, e.key, e.t); }
+        else if (e.type === "ding") { renderDingInto(octx, e.t); }
+      }
+      const rendered = await octx.startRendering();
+      const blob = wavBlobFromBuffer(rendered);
+
+      if (!isRunning) return true;  // user stopped during the (async) bake
+      if (sessionStreamUrl) { try { URL.revokeObjectURL(sessionStreamUrl); } catch (e) { /* ignore */ } }
+      sessionStreamUrl = URL.createObjectURL(blob);
+
+      if (!keepAlive) startKeepAlive();
+      keepAlive.loop = false;
+      keepAlive.src = sessionStreamUrl;
+      keepAlive.currentTime = 0;
+      keepAlive.volume = 1;
+      keepAlive.onended = () => { if (streamActive) finishStream(); };
+      streamActive = true;
+      streamWasUsed = true;
+      const p = keepAlive.play();
+      if (p && p.catch) p.catch(() => { /* if blocked, visuals still run */ });
+      beginBreathing();
+      return true;
+    } catch (e) {
+      streamActive = false;
+      return false;
+    }
+  }
+
+  // Stop and release the baked stream (user stop / reset / new session).
+  function teardownStream() {
+    streamActive = false;
+    if (keepAlive) {
+      try { keepAlive.onended = null; keepAlive.pause(); } catch (e) { /* ignore */ }
+    }
+    if (sessionStreamUrl) {
+      try { URL.revokeObjectURL(sessionStreamUrl); } catch (e) { /* ignore */ }
+      sessionStreamUrl = null;
+    }
+  }
+
+  // The stream reached its natural end (includes the closing line): clean up.
+  function finishStream() {
+    teardownStream();
+    clearMediaSession();
+    releaseWakeLock();
   }
 
   function setupMediaSession() {
@@ -1049,6 +1233,22 @@
   // no burst of cues for the phases that elapsed while away.
   function resyncSchedule() {
     if (!isRunning) return;
+    // When a baked stream is driving audio, its playback position is the truth —
+    // snap the display to whatever phase the audio is currently in.
+    if (streamActive && keepAlive) {
+      const pos = keepAlive.currentTime;
+      let acc = 0, idx = 0;
+      while (idx < schedule.length - 1 && pos >= acc + schedule[idx].seconds) {
+        acc += schedule[idx].seconds;
+        idx++;
+      }
+      stepIndex = idx;
+      const step = schedule[idx];
+      if (step.cycle > 0) currentCycle = step.cycle;
+      phaseEndTime = performance.now() + Math.max(0, (acc + step.seconds - pos)) * 1000;
+      renderPhase(step, true);
+      return;
+    }
     while (stepIndex < schedule.length - 1 && phaseEndTime - performance.now() <= 0) {
       stepIndex++;
       const step = schedule[stepIndex];
@@ -1168,12 +1368,9 @@
     stopTimers();
     stopAmbient();
     cancelBackgroundCues();
-    stopKeepAlive();
-    clearMediaSession();
     isRunning = false;
     el.controlBtn.textContent = "Start";
     setControlsDisabled(false);
-    releaseWakeLock();
     const totalSec = schedule.reduce((s, st) => s + st.seconds, 0);
     recordSession({
       t: Date.now(),
@@ -1188,8 +1385,18 @@
     });
     const msg = closingMessage();
     showCompletion(msg);
-    // Spoken slowly and gently as a calm close to the practice.
-    speak(msg, 0.8);
+    if (streamWasUsed) {
+      // The closing line is baked at the end of the stream. If it's still
+      // playing, let it finish — finishStream() (on 'ended') releases the wake
+      // lock and media session. If it already ended, clean up now.
+      if (!streamActive) { stopKeepAlive(); clearMediaSession(); releaseWakeLock(); }
+    } else {
+      stopKeepAlive();
+      clearMediaSession();
+      releaseWakeLock();
+      // Spoken slowly and gently as a calm close to the practice.
+      speak(msg, 0.8);
+    }
   }
 
   // A gentle, practice-specific closing line (falls back for Custom / saved).
@@ -1218,6 +1425,7 @@
     stopTimers();
     stopAmbient();
     cancelBackgroundCues();
+    teardownStream();
     stopKeepAlive();
     clearMediaSession();
     releaseWakeLock();
@@ -1260,6 +1468,7 @@
     stopTimers();
     stopAmbient();
     cancelBackgroundCues();
+    teardownStream();
     stopKeepAlive();
     clearMediaSession();
     releaseWakeLock();
@@ -1546,8 +1755,10 @@
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "hidden") {
         if (isRunning) {
-          scheduleBackgroundCues();
-          stopTimers();           // hand pacing to the audio clock while away
+          // The single stream already keeps playing when locked; only the
+          // legacy Web-Audio fallback needs cues pre-scheduled on the clock.
+          if (!streamActive) scheduleBackgroundCues();
+          stopTimers();
         }
         return;
       }
