@@ -383,7 +383,35 @@
     refreshVoices();
   }
 
+  // Speak a cue. Prefer a pre-rendered clip (natural, consistent across
+  // devices, and playable while the screen is locked); fall back to device
+  // TTS for anything not pre-rendered — custom patterns, or a clip not yet
+  // cached offline. One reused <audio> element, unlocked by the first play
+  // inside the Start gesture, so later cues play without a fresh gesture.
+  let voiceAudio = null;
   function speak(text, rateOverride) {
+    if (!el.voiceToggle.checked || !text) return;
+    const clip = window.VOICE_CLIPS && window.VOICE_CLIPS[String(text)];
+    if (clip) {
+      try {
+        if (!voiceAudio) voiceAudio = new Audio();
+        voiceAudio.pause();
+        voiceAudio.src = clip;
+        voiceAudio.currentTime = 0;
+        voiceAudio.volume = parseFloat(el.voiceVolume.value);
+        voiceAudio.play().catch((err) => {
+          // A new cue interrupting this one rejects with AbortError — ignore
+          // that; anything else (missing/offline clip) falls back to TTS.
+          if (err && err.name === "AbortError") return;
+          ttsSpeak(text, rateOverride);
+        });
+        return;
+      } catch (e) { /* fall through to TTS */ }
+    }
+    ttsSpeak(text, rateOverride);
+  }
+
+  function ttsSpeak(text, rateOverride) {
     if (!ttsSupported || !el.voiceToggle.checked || !text) return;
     const u = new SpeechSynthesisUtterance(text);
     const chosen = voices[el.voiceSelect.value];
@@ -395,6 +423,7 @@
 
   function cancelSpeech() {
     if (ttsSupported) window.speechSynthesis.cancel();
+    if (voiceAudio) { try { voiceAudio.pause(); } catch (e) { /* ignore */ } }
   }
 
   // ---- Program / level selection ----------------------------------------
@@ -1035,9 +1064,9 @@
     el.instruction.textContent = step.label;
 
     if (!silent) {
-      // Flush any speech still queued from the previous phase so the voice can't
+      // Flush any cue still playing from the previous phase so the voice can't
       // fall behind the on-screen timer, then announce this phase by name.
-      if (ttsSupported) window.speechSynthesis.cancel();
+      cancelSpeech();
       speak(step.say);
       playPhaseTone(step.key);
       vibratePhase(step.key);

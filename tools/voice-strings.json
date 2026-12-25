@@ -1,0 +1,522 @@
+[
+  {
+    "text": "Inhale",
+    "cat": "cue",
+    "file": "v-22302863f292.mp3"
+  },
+  {
+    "text": "Sip in",
+    "cat": "cue",
+    "file": "v-a68cee50d675.mp3"
+  },
+  {
+    "text": "Hold",
+    "cat": "cue",
+    "file": "v-3bd32832287a.mp3"
+  },
+  {
+    "text": "Exhale",
+    "cat": "cue",
+    "file": "v-d2aa9527bc9a.mp3"
+  },
+  {
+    "text": "Find a comfortable seat, or lie down on your back, and settle in.",
+    "cat": "prep",
+    "file": "v-782595d7ca07.mp3"
+  },
+  {
+    "text": "Breathe in slowly, and let your eyes open halfway.",
+    "cat": "prep",
+    "file": "v-2c9fc1c1c084.mp3"
+  },
+  {
+    "text": "Hold, eyes softly half open.",
+    "cat": "prep",
+    "file": "v-811b6c0371fb.mp3"
+  },
+  {
+    "text": "Breathe in deeper, and let your eyes open fully.",
+    "cat": "prep",
+    "file": "v-bed50fbaccc5.mp3"
+  },
+  {
+    "text": "Hold, eyes fully open.",
+    "cat": "prep",
+    "file": "v-3ec7bb5c8728.mp3"
+  },
+  {
+    "text": "Breathe out slowly.",
+    "cat": "prep",
+    "file": "v-6db8ccf3cd5b.mp3"
+  },
+  {
+    "text": "Hold, and let your eyes come half closed.",
+    "cat": "prep",
+    "file": "v-9880d0ece533.mp3"
+  },
+  {
+    "text": "Breathe out fully.",
+    "cat": "prep",
+    "file": "v-885409e3987b.mp3"
+  },
+  {
+    "text": "Rest, eyes gently closed.",
+    "cat": "prep",
+    "file": "v-94bd9b5082c7.mp3"
+  },
+  {
+    "text": "Sit comfortably, and keep your spine straight.",
+    "cat": "prep",
+    "file": "v-b5cb279ba943.mp3"
+  },
+  {
+    "text": "Rest here a moment. The mind is quieter now — carry this ease with you.",
+    "cat": "closing",
+    "file": "v-f16edbe627ba.mp3"
+  },
+  {
+    "text": "Feel the calm settle through you. Let that long, soft exhale stay with you a while.",
+    "cat": "closing",
+    "file": "v-1e09ca5a7cc0.mp3"
+  },
+  {
+    "text": "Rest now with the eyes softly closed. Carry this slow, rising calm gently with you.",
+    "cat": "closing",
+    "file": "v-552040662c1c.mp3"
+  },
+  {
+    "text": "Notice the space you've made. Let your thoughts drift by like passing clouds.",
+    "cat": "closing",
+    "file": "v-8e48d8b0ac5b.mp3"
+  },
+  {
+    "text": "You are softer now. Let the body stay heavy and at ease a moment longer.",
+    "cat": "closing",
+    "file": "v-9b901bcee142.mp3"
+  },
+  {
+    "text": "Let the stillness deepen. Whenever you're ready, drift gently back — or into sleep.",
+    "cat": "closing",
+    "file": "v-4e27e930628a.mp3"
+  },
+  {
+    "text": "Feel how slow and easy the breath has become. Rest here in this calm.",
+    "cat": "closing",
+    "file": "v-0c2d4f1d6ae8.mp3"
+  },
+  {
+    "text": "The waters are still now. Sit quietly and let the calm hold you.",
+    "cat": "closing",
+    "file": "v-24d680450644.mp3"
+  },
+  {
+    "text": "Let the last of the tension go. You are steady, settled, and at peace.",
+    "cat": "closing",
+    "file": "v-204413e148bf.mp3"
+  },
+  {
+    "text": "Notice the quiet that has arrived. Let each breath keep it soft and slow.",
+    "cat": "closing",
+    "file": "v-72dc89c443e9.mp3"
+  },
+  {
+    "text": "Feel the steady energy you've gathered. Carry it with you, calm and sure.",
+    "cat": "closing",
+    "file": "v-55986bb46020.mp3"
+  },
+  {
+    "text": "Everything is in balance now. Rest a moment in this even, gentle rhythm.",
+    "cat": "closing",
+    "file": "v-80b6e033ec60.mp3"
+  },
+  {
+    "text": "The tension has loosened its grip. Let your shoulders soften, and simply be.",
+    "cat": "closing",
+    "file": "v-dbb003b162fa.mp3"
+  },
+  {
+    "text": "Rest here a moment. You are calm, centred, and enough, just as you are.",
+    "cat": "closing",
+    "file": "v-f91ffaab6cfb.mp3"
+  },
+  {
+    "text": "That craving has passed. Notice how calm and capable you are right now.",
+    "cat": "closing",
+    "file": "v-72d46406da0e.mp3"
+  },
+  {
+    "text": "Your mind is clearer now. Let the answer come gently, in its own time.",
+    "cat": "closing",
+    "file": "v-0da7571207d7.mp3"
+  },
+  {
+    "text": "Left and right, in and out — all in balance. Rest in this even calm.",
+    "cat": "closing",
+    "file": "v-2d1bcaa618cc.mp3"
+  },
+  {
+    "text": "Feel the fresh, bright energy in you. Step forward gently, awake and alive.",
+    "cat": "closing",
+    "file": "v-ef505a8f50e8.mp3"
+  },
+  {
+    "text": "Four steady sides, one calm centre. Carry this composure into whatever comes next.",
+    "cat": "closing",
+    "file": "v-6e863605edc6.mp3"
+  },
+  {
+    "text": "Heart and breath are moving as one. Rest here in this quiet, coherent calm.",
+    "cat": "closing",
+    "file": "v-e49b4e243058.mp3"
+  },
+  {
+    "text": "Feel the gentle hum still resting within you. Let the mind stay soft and quiet.",
+    "cat": "closing",
+    "file": "v-6eeb3f035e2a.mp3"
+  },
+  {
+    "text": "Both channels are clear and balanced now. Sit a moment in this settled calm.",
+    "cat": "closing",
+    "file": "v-1fe32837d4c0.mp3"
+  },
+  {
+    "text": "The ocean of the breath grows still. Rest here, steady and serene.",
+    "cat": "closing",
+    "file": "v-bc6f35a1d288.mp3"
+  },
+  {
+    "text": "The whole body has breathed, full and slow. Rest now, grounded and at ease.",
+    "cat": "closing",
+    "file": "v-44f0aacbceeb.mp3"
+  },
+  {
+    "text": "Feel the cool, quiet calm you've made. Let it soothe you a little longer.",
+    "cat": "closing",
+    "file": "v-322db8ca6fdb.mp3"
+  },
+  {
+    "text": "Steady and even, you've found your focus. Rest a moment in the calm.",
+    "cat": "closing",
+    "file": "v-d71399638e9e.mp3"
+  },
+  {
+    "text": "The inner warmth is kindled. Let it settle into a soft, steady glow.",
+    "cat": "closing",
+    "file": "v-1937c40774a7.mp3"
+  },
+  {
+    "text": "You met the stillness and stayed. Rest now in that quiet strength.",
+    "cat": "closing",
+    "file": "v-b51fa6946440.mp3"
+  },
+  {
+    "text": "Float here a moment in the softness. Let everything be light and easy.",
+    "cat": "closing",
+    "file": "v-1466f45e92db.mp3"
+  },
+  {
+    "text": "Take a gentle moment. Notice how you feel, and rest here as long as you like.",
+    "cat": "closing",
+    "file": "v-219923ef3473.mp3"
+  },
+  {
+    "text": "1",
+    "cat": "number",
+    "file": "v-356a192b7913.mp3"
+  },
+  {
+    "text": "2",
+    "cat": "number",
+    "file": "v-da4b9237bacc.mp3"
+  },
+  {
+    "text": "3",
+    "cat": "number",
+    "file": "v-77de68daecd8.mp3"
+  },
+  {
+    "text": "4",
+    "cat": "number",
+    "file": "v-1b6453892473.mp3"
+  },
+  {
+    "text": "5",
+    "cat": "number",
+    "file": "v-ac3478d69a3c.mp3"
+  },
+  {
+    "text": "6",
+    "cat": "number",
+    "file": "v-c1dfd96eea8c.mp3"
+  },
+  {
+    "text": "7",
+    "cat": "number",
+    "file": "v-902ba3cda188.mp3"
+  },
+  {
+    "text": "8",
+    "cat": "number",
+    "file": "v-fe5dbbcea5ce.mp3"
+  },
+  {
+    "text": "9",
+    "cat": "number",
+    "file": "v-0ade7c2cf97f.mp3"
+  },
+  {
+    "text": "10",
+    "cat": "number",
+    "file": "v-b1d5781111d8.mp3"
+  },
+  {
+    "text": "11",
+    "cat": "number",
+    "file": "v-17ba0791499d.mp3"
+  },
+  {
+    "text": "12",
+    "cat": "number",
+    "file": "v-7b52009b64fd.mp3"
+  },
+  {
+    "text": "13",
+    "cat": "number",
+    "file": "v-bd307a3ec329.mp3"
+  },
+  {
+    "text": "14",
+    "cat": "number",
+    "file": "v-fa35e192121e.mp3"
+  },
+  {
+    "text": "15",
+    "cat": "number",
+    "file": "v-f1abd670358e.mp3"
+  },
+  {
+    "text": "16",
+    "cat": "number",
+    "file": "v-1574bddb75c7.mp3"
+  },
+  {
+    "text": "17",
+    "cat": "number",
+    "file": "v-0716d9708d32.mp3"
+  },
+  {
+    "text": "18",
+    "cat": "number",
+    "file": "v-9e6a55b6b456.mp3"
+  },
+  {
+    "text": "19",
+    "cat": "number",
+    "file": "v-b3f0c7f6bb76.mp3"
+  },
+  {
+    "text": "20",
+    "cat": "number",
+    "file": "v-91032ad7bbcb.mp3"
+  },
+  {
+    "text": "21",
+    "cat": "number",
+    "file": "v-472b07b9fcf2.mp3"
+  },
+  {
+    "text": "22",
+    "cat": "number",
+    "file": "v-12c6fc06c99a.mp3"
+  },
+  {
+    "text": "23",
+    "cat": "number",
+    "file": "v-d435a6cdd786.mp3"
+  },
+  {
+    "text": "24",
+    "cat": "number",
+    "file": "v-4d134bc07221.mp3"
+  },
+  {
+    "text": "25",
+    "cat": "number",
+    "file": "v-f6e1126cedeb.mp3"
+  },
+  {
+    "text": "26",
+    "cat": "number",
+    "file": "v-887309d048be.mp3"
+  },
+  {
+    "text": "27",
+    "cat": "number",
+    "file": "v-bc33ea4e26e5.mp3"
+  },
+  {
+    "text": "28",
+    "cat": "number",
+    "file": "v-0a57cb53ba59.mp3"
+  },
+  {
+    "text": "29",
+    "cat": "number",
+    "file": "v-7719a1c782a1.mp3"
+  },
+  {
+    "text": "30",
+    "cat": "number",
+    "file": "v-22d200f8670d.mp3"
+  },
+  {
+    "text": "31",
+    "cat": "number",
+    "file": "v-632667547e7c.mp3"
+  },
+  {
+    "text": "32",
+    "cat": "number",
+    "file": "v-cb4e5208b4cd.mp3"
+  },
+  {
+    "text": "33",
+    "cat": "number",
+    "file": "v-b6692ea5df92.mp3"
+  },
+  {
+    "text": "34",
+    "cat": "number",
+    "file": "v-f1f836cb4ea6.mp3"
+  },
+  {
+    "text": "35",
+    "cat": "number",
+    "file": "v-972a67c48192.mp3"
+  },
+  {
+    "text": "36",
+    "cat": "number",
+    "file": "v-fc074d501302.mp3"
+  },
+  {
+    "text": "37",
+    "cat": "number",
+    "file": "v-cb7a1d775e80.mp3"
+  },
+  {
+    "text": "38",
+    "cat": "number",
+    "file": "v-5b384ce32d8c.mp3"
+  },
+  {
+    "text": "39",
+    "cat": "number",
+    "file": "v-ca3512f4dfa9.mp3"
+  },
+  {
+    "text": "40",
+    "cat": "number",
+    "file": "v-af3e133428b9.mp3"
+  },
+  {
+    "text": "41",
+    "cat": "number",
+    "file": "v-761f22b2c159.mp3"
+  },
+  {
+    "text": "42",
+    "cat": "number",
+    "file": "v-92cfceb39d57.mp3"
+  },
+  {
+    "text": "43",
+    "cat": "number",
+    "file": "v-0286dd552c9b.mp3"
+  },
+  {
+    "text": "44",
+    "cat": "number",
+    "file": "v-98fbc42faedc.mp3"
+  },
+  {
+    "text": "45",
+    "cat": "number",
+    "file": "v-fb644351560d.mp3"
+  },
+  {
+    "text": "46",
+    "cat": "number",
+    "file": "v-fe2ef495a115.mp3"
+  },
+  {
+    "text": "47",
+    "cat": "number",
+    "file": "v-827bfc458708.mp3"
+  },
+  {
+    "text": "48",
+    "cat": "number",
+    "file": "v-64e095fe763f.mp3"
+  },
+  {
+    "text": "49",
+    "cat": "number",
+    "file": "v-2e01e1746789.mp3"
+  },
+  {
+    "text": "50",
+    "cat": "number",
+    "file": "v-e1822db470e6.mp3"
+  },
+  {
+    "text": "51",
+    "cat": "number",
+    "file": "v-b7eb6c689c03.mp3"
+  },
+  {
+    "text": "52",
+    "cat": "number",
+    "file": "v-a9334987ece7.mp3"
+  },
+  {
+    "text": "53",
+    "cat": "number",
+    "file": "v-c5b76da3e608.mp3"
+  },
+  {
+    "text": "54",
+    "cat": "number",
+    "file": "v-80e28a51cbc2.mp3"
+  },
+  {
+    "text": "55",
+    "cat": "number",
+    "file": "v-8effee409c62.mp3"
+  },
+  {
+    "text": "56",
+    "cat": "number",
+    "file": "v-54ceb91256e8.mp3"
+  },
+  {
+    "text": "57",
+    "cat": "number",
+    "file": "v-9109c85a45b7.mp3"
+  },
+  {
+    "text": "58",
+    "cat": "number",
+    "file": "v-667be543b022.mp3"
+  },
+  {
+    "text": "59",
+    "cat": "number",
+    "file": "v-5a5b0f9b7d3f.mp3"
+  },
+  {
+    "text": "60",
+    "cat": "number",
+    "file": "v-e6c3dd630428.mp3"
+  }
+]
