@@ -1,6 +1,6 @@
 /* Service worker — network-first so updates land on reload, with an offline
  * cache fallback. */
-const CACHE = "breathe-v45";
+const CACHE = "breathe-v46";
 const ASSETS = [
   "./",
   "./index.html",
@@ -10,6 +10,7 @@ const ASSETS = [
   "./css/styles.css",
   "./css/docs.css",
   "./js/programs.js",
+  "./js/voice-manifest.js",
   "./js/meditations.js",
   "./js/heartrate.js",
   "./js/app.js",
